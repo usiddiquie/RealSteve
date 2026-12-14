@@ -1,6 +1,6 @@
 """Steve's hardware bringup: the robot model and every part that is switched on.
 
-    ros2 launch real_steve_bringup bringup.launch.py [base:=true] [teleop:=true] [scanners:=true]
+    ros2 launch real_steve_bringup bringup.launch.py [base:=true] [teleop:=true] [scanners:=true] [arm:=false]
         [arm_tool:=robotiq_2f85|none] [wheel_joint_type:=fixed|continuous]
 
 Run only one bringup on the robot at a time: two nodes on the same CAN bus or serial port interfere.
@@ -24,6 +24,7 @@ def generate_launch_description():
         DeclareLaunchArgument('base', default_value='true', description='relayboard, kinematics, CAN'),
         DeclareLaunchArgument('teleop', default_value='true', description='F710 joystick driving'),
         DeclareLaunchArgument('scanners', default_value='true', description='both S300 laser scanners'),
+        DeclareLaunchArgument('arm', default_value='false', description='UR5e driver (Phase 5, being tested)'),
         DeclareLaunchArgument('arm_tool', default_value='robotiq_2f85'),
         DeclareLaunchArgument('wheel_joint_type', default_value='fixed'),
     ]
@@ -33,4 +34,5 @@ def generate_launch_description():
         include('base', IfCondition(LaunchConfiguration('base'))),
         include('teleop', IfCondition(LaunchConfiguration('teleop'))),
         include('scanners', IfCondition(LaunchConfiguration('scanners'))),
+        include('arm', IfCondition(LaunchConfiguration('arm'))),
     ])
