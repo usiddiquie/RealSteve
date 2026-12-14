@@ -1,0 +1,119 @@
+# The MPO-700's four omnidrive modules, for both nodes of neo_kinematics_omnidrive2:
+#   neo_omnidrive_node           cmd_vel -> wheel trajectory, wheel joint states -> odom + TF odom->base_link
+#   neo_omnidrive_socketcan_node wheel trajectory -> CAN (can0) -> 8 motors, motors -> wheel joint states
+# One file for both, so the wheel geometry cannot disagree between them.
+#
+# Values measured on this robot (colleagues' steve_hardware_bringup, branch test, config/socket.yaml;
+# CAN IDs, signs, home angles and offsets also match the 2024 neo_mpo_700-2 config).
+/**:
+  ros__parameters:
+    num_wheels: 4
+    control_rate: 100.0
+    wheel_radius: 0.090
+    wheel_lever_arm: 0.045
+    broadcast_tf: true            # odom -> base_link
+
+    # kinematics
+    zero_vel_threshold: 0.001
+    small_vel_threshold: 0.02
+    steer_hysteresis: 30.0
+    steer_hysteresis_dynamic: 5.0
+    cmd_timeout: 0.2              # [s] no cmd_vel for this long: stop
+
+    # CAN and motors
+    can_iface: can0
+    motor_group_id: 30
+    request_status_divider: 10
+    # PC heartbeat to the drives every heartbeat_divider control cycles. The drives' watchdog (armed after
+    # homing) trips after 4 missed heartbeats and puts a drive into NMT "stopped" for good. 20 = every 200 ms,
+    # drive timeout 800 ms. 5 (colleagues' dev) silenced 1-8 drives after homing 7 times on 2026-11-05;
+    # the official default is 10. Motion still stops in software after cmd_timeout / trajectory_timeout.
+    heartbeat_divider: 20
+    motor_timeout: 0.2
+    trajectory_timeout: 0.1
+    motor_delay: 0.0
+    steer_gain: 10.0
+    steer_lookahead: 0.06
+    steer_low_pass: 0.5
+    max_steer_vel: 8.0
+    drive_low_pass: 0.5
+    measure_torque: false
+    auto_home: true               # home the casters at every start (they turn to their home angle)
+    home_vel: -1.0
+
+    # joystick buttons that re-home the casters / reset the steering: off. Neobotix's defaults (0 and 1)
+    # put them on F710 buttons that are easy to press while driving. To re-home: restart the base bringup.
+    homeing_button: -1
+    steer_reset_button: -1
+
+    drive0:
+      can_id: 2
+      joint_name: mpo_700_wheel_front_left_joint
+      rot_sign: -1
+      gear_ratio: 30
+      enc_ticks_per_rev: 10000
+    steer0:
+      can_id: 1
+      joint_name: mpo_700_caster_front_left_joint
+      center_pos_x: 0.240
+      center_pos_y: 0.190
+      rot_sign: 1
+      gear_ratio: 19
+      enc_ticks_per_rev: 10000
+      home_angle: 180.0
+      home_dig_in: 9
+      enc_home_offset: 5923
+
+    drive1:
+      can_id: 4
+      joint_name: mpo_700_wheel_back_left_joint
+      rot_sign: 1
+      gear_ratio: 30
+      enc_ticks_per_rev: 10000
+    steer1:
+      can_id: 3
+      joint_name: mpo_700_caster_back_left_joint
+      center_pos_x: -0.240
+      center_pos_y: 0.190
+      rot_sign: -1
+      gear_ratio: 19
+      enc_ticks_per_rev: 10000
+      home_angle: 180.0
+      home_dig_in: 9
+      enc_home_offset: -4684
+
+    drive2:
+      can_id: 6
+      joint_name: mpo_700_wheel_back_right_joint
+      rot_sign: -1
+      gear_ratio: 30
+      enc_ticks_per_rev: 10000
+    steer2:
+      can_id: 5
+      joint_name: mpo_700_caster_back_right_joint
+      center_pos_x: -0.240
+      center_pos_y: -0.190
+      rot_sign: 1
+      gear_ratio: 19
+      enc_ticks_per_rev: 10000
+      home_angle: 0.0
+      home_dig_in: 9
+      enc_home_offset: 5134
+
+    drive3:
+      can_id: 8
+      joint_name: mpo_700_wheel_front_right_joint
+      rot_sign: 1
+      gear_ratio: 30
+      enc_ticks_per_rev: 10000
+    steer3:
+      can_id: 7
+      joint_name: mpo_700_caster_front_right_joint
+      center_pos_x: 0.240
+      center_pos_y: -0.190
+      rot_sign: -1
+      gear_ratio: 19
+      enc_ticks_per_rev: 10000
+      home_angle: 0.0
+      home_dig_in: 9
+      enc_home_offset: -5980
