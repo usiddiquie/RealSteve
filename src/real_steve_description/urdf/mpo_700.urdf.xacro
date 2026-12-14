@@ -7,7 +7,7 @@
   meshes/neobotix/.
 
   Frames: base_link (centre of the base, about at floor level: wheel bottoms at z = 0.01),
-  base_footprint (same pose), lidar_1_link (front right S300), lidar_2_link (back left S300),
+  base_footprint (same pose), lidar_1_link (front left S300), lidar_2_link (back right S300),
   4 casters and 4 wheels named as the CAN node's joints (mpo_700_{caster,wheel}_{front,back}_{left,right}).
 
   wheel_joint_type: fixed (default; the TF tree is then the same as the live robot's) or continuous
@@ -108,7 +108,7 @@
       <child link="base_footprint"/>
     </joint>
 
-    <!-- scanners: front right and back left corners, mounted upside down -->
+    <!-- scanners: front left (+x +y) and back right corners, mounted upside down -->
     <xacro:real_steve_s300 name="lidar_1">
       <origin xyz="0.338 0.288 0.223" rpy="3.14 0 0.79"/>
     </xacro:real_steve_s300>

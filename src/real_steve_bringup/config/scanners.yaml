@@ -1,5 +1,6 @@
 # The two SICK S300 safety laser scanners (official neo_sick_s300-2 driver and its angle filter).
-#   lidar_1: front right corner, lidar_2: back left corner (poses in real_steve_description).
+#   lidar_1: front left corner (+x, +y), lidar_2: back right corner (poses in real_steve_description;
+#   checked on 2026-12-14 with a person standing in front of and to the left of the robot).
 # Each publishes lidar_<n>/scan (270°, ~12.7 Hz); the filter republishes it as lidar_<n>/scan_filtered
 # with only ±2.27 rad (±130°) kept: the outermost 5° on each side see the robot's own body.
 #
