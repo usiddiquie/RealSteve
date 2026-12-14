@@ -1,0 +1,49 @@
+# real_steve_bringup
+
+Launch files and configuration that start Steve's hardware.
+
+| Launch | Starts |
+|---|---|
+| `bringup.launch.py` | everything switched on: `description` always, `base:=true`, `teleop:=true` |
+| `description.launch.py` | `robot_state_publisher` with `real_steve_description` |
+| `base.launch.py` | relayboard, kinematics (`omnidrive`), CAN node (`omnidrive_can`) |
+| `teleop.launch.py` | `joy_node` + `teleop_twist_joy` (F710, hold RB to drive) |
+
+| Config | For |
+|---|---|
+| `omnidrive.yaml` | both kinematics nodes: wheel geometry, CAN IDs, home offsets, heartbeat 20 |
+| `relayboard_v2.yaml` | relayboard: port, battery, all relayboard drives off |
+| `teleop.yaml` | joystick mapping and speeds (0.3 m/s, 0.4 rad/s) |
+
+Only one bringup may run on the robot: two nodes on the same CAN bus or serial port interfere.
+
+## On the robot
+
+```bash
+scripts/deploy.sh                                     # on the PC: copy + build in ~/Usama/real_steve_ws
+ssh steve
+source ~/Usama/real_steve_ws/scripts/robot_env.sh     # only our workspace, ROS_DOMAIN_ID 70
+screen -S bringup -X quit                             # stop the colleagues' bringup first
+screen -S real_steve -L -Logfile ~/Usama/real_steve.log -dm \
+  bash -c 'source ~/Usama/real_steve_ws/scripts/robot_env.sh && ros2 launch real_steve_bringup bringup.launch.py'
+screen -S real_steve -X quit                          # stop ours
+bash ~/ROS_AUTOSTART.sh                               # give the robot back: the colleagues' bringup
+```
+
+At every start the casters home: all four turn to their home angle.
+
+## Phase 3 test: base and joystick
+
+Someone at the robot with the E-stop in reach and the F710 (D mode); the area around the robot clear,
+since the wheels stay on the floor. Each step is checked before the next.
+
+1. **Stop the colleagues' bringup**; no `neo_*` process is left.
+2. **Start ours.** The casters home; the log shows no motor errors.
+3. **Without motion**: `/odom` and `base/joint_states` at ~100 Hz, `emergency_stop_state` free, battery
+   voltage, TF `odom` → `base_link`.
+4. **E-stop**: pressed, the motors stop (log); released, "Reactivating motors".
+5. **Joystick, still without motion**: `/joy` changes with RB and the sticks; `/cmd_vel` only while RB
+   is held.
+6. **Drive**, short and slow: forward, back, sideways, turn. Releasing RB stops the base.
+7. **Lost receiver**: switch the pad off while driving slowly; the base stops within 0.2 s.
+8. **Give the robot back**: stop ours, restart the colleagues' bringup.
