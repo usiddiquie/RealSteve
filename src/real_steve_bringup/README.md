@@ -7,7 +7,7 @@ Launch files and configuration that start Steve's hardware.
 | `bringup.launch.py` | everything switched on: `description` always, `base:=true`, `teleop:=true` |
 | `description.launch.py` | `robot_state_publisher` with `real_steve_description` |
 | `base.launch.py` | relayboard, kinematics (`omnidrive`), CAN node (`omnidrive_can`) |
-| `teleop.launch.py` | `joy_node` + `teleop_twist_joy` (F710, hold RB to drive) |
+| `teleop.launch.py` | `joy_node` → `joy_guard` → `teleop_twist_joy` (F710, hold RB to drive) |
 
 | Config | For |
 |---|---|
@@ -56,8 +56,14 @@ times (motors off, commands ignored, back ~0.1 s after the relayboard reports fr
 while driving (the receiver reports everything released at once: the base stops).
 
 Found: when the receiver re-connects (the X/D switch flipped), the sticks can read fully deflected
-(1.0) until touched, and RB alone then drives at full scale (0.3 m/s, 0.4 rad/s). To fix with a guard
-between `joy_node` and `teleop_twist_joy`. Until then: after a reconnect move both sticks before RB.
+(1.0) until touched, and RB alone then drove at full scale (0.3 m/s, 0.4 rad/s). Fixed with
+`joy_guard` (`scripts/joy_guard.py`): locked at start, after a gap in `/joy` and in X mode; unlocks on
+centred sticks with no button pressed. Replaying the day's recorded `/joy` through it: every
+intended drive passes unchanged, every one of the unintended ones (X mode, stale sticks) is blocked.
+Not yet run on the robot.
+
+**Driving after start or a receiver reconnect: let go of everything once** (the log says
+`joystick unlocked`), then hold RB.
 
 During an E-stop the drives report "under voltage" and "failure latched": the E-stop cuts their power.
 Releasing it needs the key switch; the nodes recover by themselves.
