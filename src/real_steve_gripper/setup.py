@@ -19,7 +19,7 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            # Phase 6: 'gripper_node = real_steve_gripper.gripper_node:main',
+            'gripper_node = real_steve_gripper.gripper_node:main',
         ],
     },
 )
