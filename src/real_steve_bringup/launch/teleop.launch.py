@@ -1,4 +1,4 @@
-"""Joystick driving: joy_node (F710 receiver) and teleop_twist_joy -> /cmd_vel while RB is held.
+"""Joystick driving: joy_node (F710 receiver) -> joy_guard -> teleop_twist_joy -> /cmd_vel while RB is held.
 
     ros2 launch real_steve_bringup teleop.launch.py
 """
@@ -13,6 +13,8 @@ def generate_launch_description():
     return LaunchDescription([
         Node(package='joy', executable='joy_node', name='joy_node', output='screen',
              parameters=[teleop]),
+        Node(package='real_steve_bringup', executable='joy_guard', name='joy_guard', output='screen',
+             parameters=[teleop]),
         Node(package='teleop_twist_joy', executable='teleop_node', name='teleop_twist_joy_node',
-             output='screen', parameters=[teleop]),
+             output='screen', parameters=[teleop], remappings=[('joy', 'joy_guarded')]),
     ])

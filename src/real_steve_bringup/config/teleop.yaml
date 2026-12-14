@@ -1,6 +1,10 @@
 # Driving with the Logitech F710 (USB receiver, /dev/input/js0). The pad must be in D mode (switch on
 # its front); it then shows up as "Logitech Cordless RumblePad 2".
 #
+# joy_node -> joy_guard -> teleop_twist_joy. joy_guard passes /joy on only after the sticks have been seen
+# centred with no button pressed, and locks again when the receiver drops out or the pad is in X mode
+# (after a re-connect the sticks can read fully deflected until touched).
+#
 # joy_node (raw joystick indices, D mode): axes 0 left stick x, 1 left stick y, 2 right stick x;
 # button 5 right bumper (RB).
 # teleop_twist_joy publishes /cmd_vel only while RB is held, plus one zero command when it is released.
@@ -14,6 +18,13 @@ joy_node:
     device_id: 0
     deadzone: 0.12
     autorepeat_rate: 20.0
+
+joy_guard:
+  ros__parameters:
+    num_axes: 6                   # D mode; X mode has 8 axes and 11 buttons
+    num_buttons: 12
+    max_gap: 0.5                  # [s] joy_node repeats /joy at 20 Hz, so a longer gap = receiver gone
+    centre_tolerance: 0.05
 
 teleop_twist_joy_node:
   ros__parameters:
