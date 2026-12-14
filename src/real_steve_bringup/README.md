@@ -7,12 +7,14 @@ Launch files and configuration that start Steve's hardware.
 | `bringup.launch.py` | everything switched on: `description` always, `base:=true`, `teleop:=true` |
 | `description.launch.py` | `robot_state_publisher` with `real_steve_description` |
 | `base.launch.py` | relayboard, kinematics (`omnidrive`), CAN node (`omnidrive_can`) |
+| `scanners.launch.py` | both S300 drivers + angle filters: `lidar_<n>/scan`, `lidar_<n>/scan_filtered` |
 | `teleop.launch.py` | `joy_node` → `joy_guard` → `teleop_twist_joy` (F710, hold RB to drive) |
 
 | Config | For |
 |---|---|
 | `omnidrive.yaml` | both kinematics nodes: wheel geometry, CAN IDs, home offsets, heartbeat 20 |
 | `relayboard_v2.yaml` | relayboard: port, battery, all relayboard drives off |
+| `scanners.yaml` | S300 ports (back one by serial number), frames, ±2.27 rad kept |
 | `teleop.yaml` | joystick mapping and speeds (0.3 m/s, 0.4 rad/s) |
 
 Only one bringup may run on the robot: two nodes on the same CAN bus or serial port interfere.
@@ -60,10 +62,19 @@ Found: when the receiver re-connects (the X/D switch flipped), the sticks can re
 `joy_guard` (`scripts/joy_guard.py`): locked at start, after a gap in `/joy` and in X mode; unlocks on
 centred sticks with no button pressed. Replaying the day's recorded `/joy` through it: every
 intended drive passes unchanged, every one of the unintended ones (X mode, stale sticks) is blocked.
-Not yet run on the robot.
+Live on the robot (2026-12-14, E-stop pressed): the X/D switch flipped, the guard locked on X mode;
+back in D mode the sticks read 1.0, RB was held for 3 s, and nothing reached `/cmd_vel`.
 
 **Driving after start or a receiver reconnect: let go of everything once** (the log says
 `joystick unlocked`), then hold RB.
 
 During an E-stop the drives report "under voltage" and "failure latched": the E-stop cuts their power.
 Releasing it needs the key switch; the nodes recover by themselves.
+
+## Phase 4 test: scanners, 2026-12-14
+
+Both S300 at 12.7 Hz (raw and filtered). Both scans projected into `base_link` with our model agree
+where they see the same surfaces: median 3.2 cm; the best rigid fit of lidar_2 onto lidar_1 would move
+it 1.2 cm, 1.4 cm and 0.7°, within the scanners' own noise, so the model is unchanged. A person standing
+in front of the robot appeared at +x, one standing on its left at +y: lidar_1 is front left, lidar_2
+back right, as in the model.
