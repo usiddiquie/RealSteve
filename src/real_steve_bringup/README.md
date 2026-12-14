@@ -8,6 +8,7 @@ Launch files and configuration that start Steve's hardware.
 | `description.launch.py` | `robot_state_publisher` with `real_steve_description` |
 | `base.launch.py` | relayboard, kinematics (`omnidrive`), CAN node (`omnidrive_can`) |
 | `scanners.launch.py` | both S300 drivers + angle filters: `lidar_<n>/scan`, `lidar_<n>/scan_filtered` |
+| `arm.launch.py` | UR5e driver (apt) with our calibration: controllers, dashboard client, controller stopper |
 | `teleop.launch.py` | `joy_node` → `joy_guard` → `teleop_twist_joy` (F710, hold RB to drive) |
 
 | Config | For |
@@ -78,3 +79,25 @@ where they see the same surfaces: median 3.2 cm; the best rigid fit of lidar_2 o
 it 1.2 cm, 1.4 cm and 0.7°, within the scanners' own noise, so the model is unchanged. A person standing
 in front of the robot appeared at +x, one standing on its left at +y: lidar_1 is front left, lidar_2
 back right, as in the model.
+
+## Phase 5 test: arm, 2026-12-14
+
+The driver connects and accepts our calibration (checksum `calib_443915221255778576`). Broadcasters come
+up active, and `/joint_states` runs at 500 Hz with the model's joint names. Our model's `ur5ebase` →
+`ur5etool0` agrees with the UR's own TCP pose to 0.01 mm and 0.004°. `external_control.urp` started with
+the dashboard's `play`. The trajectory controller turned `ur5ewrist_3_joint` by +0.1000 rad and back in
+4 s; every other joint moved less than 0.00005 rad. After `stop`, `controller_stopper` deactivated the
+trajectory controller.
+
+**The arm needs the base bringup.** Until the relayboard node talks to the relayboard (the Neobotix
+display shows "please wait" until then), its safety output keeps the UR in `SAFEGUARD_STOP`. Start the
+whole bringup, not the arm alone.
+
+Running the arm:
+
+```bash
+ros2 service call /dashboard_client/play std_srvs/srv/Trigger    # start external_control.urp
+ros2 service call /dashboard_client/stop std_srvs/srv/Trigger    # stop it
+```
+
+The UR is in remote control mode: the pendant cannot start programs, the dashboard can.
