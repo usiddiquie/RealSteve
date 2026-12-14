@@ -9,6 +9,10 @@ ros-humble-joint-state-publisher
 ros-humble-ur-description
 ros-humble-robotiq-description
 
+# viewing the model (view.launch.py)
+ros-humble-joint-state-publisher-gui
+ros-humble-rviz2
+
 # arm
 ros-humble-ur-robot-driver
 ros-humble-ur-calibration
