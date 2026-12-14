@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!--
+  The MPO-700's arm cabinet and the UR5e on top of it.
+
+  Cabinet: geometry from neobotix/neo_simulation2 (components/common_macro/mpo_cabinet_macro.xacro,
+  MIT License, copyright neobotix gmbh). Arm: the official ur_description macro, tf_prefix "ur5e"
+  (no underscore: joints ur5eshoulder_pan_joint ... ur5ewrist_3_joint, frames ur5ebase_link,
+  ur5etool0, as on the live robot).
+
+  Mounting: arm base 0.133 m forward and 0.416 m up from cabinet_link, yaw +90 deg. The +90 deg
+  was checked on the real robot on 2026-09-29 (colleagues' steve_simulation, branch test, dfb4393);
+  their branch dev has -90 deg, which points the arm the wrong way in RViz.
+
+  kinematics_params_file: the arm's factory calibration (ur_calibration output) for an accurate TCP,
+  or UR's nominal ur5e values (ur_description config/ur5e/default_kinematics.yaml).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro"/>
+
+  <xacro:macro name="real_steve_ur5e" params="kinematics_params_file generate_ros2_control_tag:=false">
+
+    <joint name="cabinet_joint" type="fixed">
+      <origin xyz="0.072 0 0.35" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="cabinet_link"/>
+    </joint>
+    <link name="cabinet_link">
+      <inertial>
+        <mass value="10"/>
+        <origin xyz="0 0 0" rpy="0 0 -1.5708"/>
+        <inertia ixx="0.457072" ixy="0" ixz="0" iyy="0.23616" iyz="0" izz="0.686"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 -1.5708"/>
+        <geometry><mesh filename="package://real_steve_description/meshes/neobotix/cabin.dae" scale="0.001 0.001 0.001"/></geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 -1.5708"/>
+        <geometry><mesh filename="package://real_steve_description/meshes/neobotix/cabin.dae" scale="0.001 0.001 0.001"/></geometry>
+      </collision>
+    </link>
+
+    <xacro:ur_robot
+        name="ur5e"
+        tf_prefix="ur5e"
+        ur_type="ur5e"
+        parent="cabinet_link"
+        joint_limits_parameters_file="$(find ur_description)/config/ur5e/joint_limits.yaml"
+        kinematics_parameters_file="${kinematics_params_file}"
+        physical_parameters_file="$(find ur_description)/config/ur5e/physical_parameters.yaml"
+        visual_parameters_file="$(find ur_description)/config/ur5e/visual_parameters.yaml"
+        generate_ros2_control_tag="${generate_ros2_control_tag}">
+      <origin xyz="0.133 0 0.416" rpy="0 0 1.5708"/>
+    </xacro:ur_robot>
+  </xacro:macro>
+
+</robot>
