@@ -47,3 +47,17 @@ since the wheels stay on the floor. Each step is checked before the next.
 6. **Drive**, short and slow: forward, back, sideways, turn. Releasing RB stops the base.
 7. **Lost receiver**: switch the pad off while driving slowly; the base stops within 0.2 s.
 8. **Give the robot back**: stop ours, restart the colleagues' bringup.
+
+### Result, 2026-12-14
+
+Passed on the robot, with the wheels on the floor (short moves on a short cable): casters home in ~5 s,
+forward / back / sideways / turning with odometry following, no `/cmd_vel` without RB, E-stop three
+times (motors off, commands ignored, back ~0.1 s after the relayboard reports free), pad switched off
+while driving (the receiver reports everything released at once: the base stops).
+
+Found: when the receiver re-connects (the X/D switch flipped), the sticks can read fully deflected
+(1.0) until touched, and RB alone then drives at full scale (0.3 m/s, 0.4 rad/s). To fix with a guard
+between `joy_node` and `teleop_twist_joy`. Until then: after a reconnect move both sticks before RB.
+
+During an E-stop the drives report "under voltage" and "failure latched": the E-stop cuts their power.
+Releasing it needs the key switch; the nodes recover by themselves.
