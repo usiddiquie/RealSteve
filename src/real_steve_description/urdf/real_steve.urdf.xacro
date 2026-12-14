@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+  Steve: Neobotix MPO-700 base, UR5e arm on the cabinet, Robotiq 2F-85 gripper.
+
+    xacro real_steve.urdf.xacro [wheel_joint_type:=fixed|continuous]
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="real_steve">
+
+  <xacro:arg name="wheel_joint_type" default="fixed"/>
+
+  <xacro:include filename="$(find real_steve_description)/urdf/mpo_700.urdf.xacro"/>
+  <xacro:real_steve_mpo_700 wheel_joint_type="$(arg wheel_joint_type)"/>
+
+</robot>

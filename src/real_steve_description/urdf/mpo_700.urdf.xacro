@@ -1,0 +1,142 @@
+<?xml version="1.0"?>
+<!--
+  Neobotix MPO-700 omnidirectional base with its two SICK S300 scanners.
+
+  Geometry from neobotix/neo_simulation2 (humble, robots/mpo_700/urdf, MIT License, copyright
+  neobotix gmbh); the poses match the live robot (robot_reference 2026-12-14). Meshes in
+  meshes/neobotix/.
+
+  Frames: base_link (centre of the base, about at floor level: wheel bottoms at z = 0.01),
+  base_footprint (same pose), lidar_1_link (front right S300), lidar_2_link (back left S300),
+  4 casters and 4 wheels named as the CAN node's joints (mpo_700_{caster,wheel}_{front,back}_{left,right}).
+
+  wheel_joint_type: fixed (default; the TF tree is then the same as the live robot's) or continuous
+  (the wheels and casters follow /joint_states).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="neo_mesh" value="package://real_steve_description/meshes/neobotix"/>
+  <xacro:property name="mm" value="0.001 0.001 0.001"/>
+
+  <xacro:macro name="real_steve_s300" params="name *origin">
+    <joint name="${name}_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+    </joint>
+    <link name="${name}_link">
+      <inertial>
+        <mass value="1.2"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.1104" ixy="0" ixz="0" iyy="0.1104" iyz="0" izz="0.1104"/>
+      </inertial>
+      <visual>
+        <origin rpy="-1.57 0 3.14" xyz="0 0 -0.12"/>
+        <geometry><mesh filename="${neo_mesh}/SICK-S300.dae" scale="${mm}"/></geometry>
+      </visual>
+      <collision>
+        <origin rpy="-1.57 0 3.14" xyz="0 0 -0.12"/>
+        <geometry><mesh filename="${neo_mesh}/SICK-S300.dae" scale="${mm}"/></geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <!-- one omnidrive module: caster (steering, about z) carrying a wheel (driving, about -y) -->
+  <xacro:macro name="real_steve_odm" params="corner wheel_joint_type caster_rpy wheel_xyz wheel_rpy *origin">
+    <joint name="mpo_700_caster_${corner}_joint" type="${wheel_joint_type}">
+      <xacro:insert_block name="origin"/>
+      <axis xyz="0 0 1"/>
+      <parent link="base_link"/>
+      <child link="mpo_700_caster_${corner}_link"/>
+    </joint>
+    <link name="mpo_700_caster_${corner}_link">
+      <inertial>
+        <mass value="12.7"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.2726" ixy="0" ixz="0" iyy="0.2726" iyz="0" izz="0.2726"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="${caster_rpy}"/>
+        <geometry><mesh filename="${neo_mesh}/MPO-700-HEAD.dae" scale="${mm}"/></geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${caster_rpy}"/>
+        <geometry><mesh filename="${neo_mesh}/MPO-700-HEAD.dae" scale="${mm}"/></geometry>
+      </collision>
+    </link>
+
+    <joint name="mpo_700_wheel_${corner}_joint" type="${wheel_joint_type}">
+      <origin xyz="${wheel_xyz}" rpy="${wheel_rpy}"/>
+      <axis xyz="0 -1 0"/>
+      <parent link="mpo_700_caster_${corner}_link"/>
+      <child link="mpo_700_wheel_${corner}_link"/>
+    </joint>
+    <link name="mpo_700_wheel_${corner}_link">
+      <inertial>
+        <mass value="1.2"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.1104" ixy="0" ixz="0" iyy="0.1104" iyz="0" izz="0.1104"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 3.14"/>
+        <geometry><mesh filename="${neo_mesh}/MPO-700-WHEEL.dae" scale="${mm}"/></geometry>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><sphere radius="0.09"/></geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="real_steve_mpo_700" params="wheel_joint_type:=fixed">
+    <link name="base_link">
+      <inertial>
+        <mass value="140"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="7.8" ixy="0" ixz="0" iyy="7.8" iyz="0" izz="7.8"/>
+      </inertial>
+      <visual>
+        <origin rpy="0 0 -1.571" xyz="0 0 0"/>
+        <geometry><mesh filename="${neo_mesh}/MPO-700-BODY.dae" scale="${mm}"/></geometry>
+      </visual>
+      <collision>
+        <origin rpy="0 0 -1.571" xyz="0 0 0"/>
+        <geometry><mesh filename="${neo_mesh}/MPO-700-BODY.dae" scale="${mm}"/></geometry>
+      </collision>
+    </link>
+
+    <link name="base_footprint"/>
+    <joint name="base_footprint_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="base_link"/>
+      <child link="base_footprint"/>
+    </joint>
+
+    <!-- scanners: front right and back left corners, mounted upside down -->
+    <xacro:real_steve_s300 name="lidar_1">
+      <origin xyz="0.338 0.288 0.223" rpy="3.14 0 0.79"/>
+    </xacro:real_steve_s300>
+    <xacro:real_steve_s300 name="lidar_2">
+      <origin xyz="-0.338 -0.288 0.223" rpy="3.14 0 3.93"/>
+    </xacro:real_steve_s300>
+
+    <!-- omnidrive modules -->
+    <xacro:real_steve_odm corner="front_left" wheel_joint_type="${wheel_joint_type}"
+        caster_rpy="0 0 0" wheel_xyz="0 0.045 -0.12" wheel_rpy="0 0 0">
+      <origin xyz="0.24 0.18 0.22" rpy="0 0 0"/>
+    </xacro:real_steve_odm>
+    <xacro:real_steve_odm corner="front_right" wheel_joint_type="${wheel_joint_type}"
+        caster_rpy="0 0 3.14" wheel_xyz="0 -0.045 -0.12" wheel_rpy="0 0 3.14">
+      <origin xyz="0.24 -0.18 0.22" rpy="0 0 0"/>
+    </xacro:real_steve_odm>
+    <xacro:real_steve_odm corner="back_left" wheel_joint_type="${wheel_joint_type}"
+        caster_rpy="0 0 0" wheel_xyz="0 0.045 -0.12" wheel_rpy="0 0 0">
+      <origin xyz="-0.24 0.18 0.22" rpy="0 0 0"/>
+    </xacro:real_steve_odm>
+    <xacro:real_steve_odm corner="back_right" wheel_joint_type="${wheel_joint_type}"
+        caster_rpy="0 0 3.14" wheel_xyz="0 -0.045 -0.12" wheel_rpy="0 0 3.14">
+      <origin xyz="-0.24 -0.18 0.22" rpy="0 0 0"/>
+    </xacro:real_steve_odm>
+  </xacro:macro>
+
+</robot>
