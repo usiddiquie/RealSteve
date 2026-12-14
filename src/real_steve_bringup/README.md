@@ -9,6 +9,7 @@ Launch files and configuration that start Steve's hardware.
 | `base.launch.py` | relayboard, kinematics (`omnidrive`), CAN node (`omnidrive_can`) |
 | `scanners.launch.py` | both S300 drivers + angle filters: `lidar_<n>/scan`, `lidar_<n>/scan_filtered` |
 | `arm.launch.py` | UR5e driver (apt) with our calibration: controllers, dashboard client, controller stopper |
+| `gripper.launch.py` | `real_steve_gripper`: 2F-85 over the Robotiq URCap socket, `/gripper_controller/gripper_cmd` |
 | `teleop.launch.py` | `joy_node` → `joy_guard` → `teleop_twist_joy` (F710, hold RB to drive) |
 
 | Config | For |
@@ -101,3 +102,22 @@ ros2 service call /dashboard_client/stop std_srvs/srv/Trigger    # stop it
 ```
 
 The UR is in remote control mode: the pendant cannot start programs, the dashboard can.
+
+## Phase 6 test: gripper, 2026-12-14
+
+Through `/gripper_controller/gripper_cmd` (GripperCommand, knuckle angle 0 open … 0.7929 rad closed,
+`max_effort` in N): 0.4 rad reached 0.401; open 0.009; closed on nothing 0.712 (the fingers meet before
+0.7929); closed on a hand-held object at 40 N stopped at 0.348 rad with `stalled: true`. The knuckle
+joint is on `/joint_states` at 20 Hz and the model's fingers follow it.
+
+What it took:
+
+- The URCap addresses grippers by Modbus ID, per connection. Steve's 2F-85 has **ID 4** (`GET SID` →
+  `[4]`); without `SET SID 4` every register reads `?`. `real_steve_gripper` sends it on every connect.
+- The gripper had a fault (red LED) and the URCap had lost it: restarting the UR controller and pressing
+  **Connect** in the pendant's UR+ toolbar (Robotiq) brought it back (blue LED).
+- The UR driver must run without tool communication (`arm.launch.py` does): with it, the driver's
+  script takes the tool's RS-485 from the URCap. The colleagues' `dev` bringup turns it on.
+- After a UR controller restart the UR driver does not reconnect: restart our bringup.
+
+Activation (`/gripper_controller/activate`) is never automatic: it opens and closes the gripper fully.
