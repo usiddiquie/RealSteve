@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<!--
+  Robotiq 2F-85 on the UR5e flange, as mounted on Steve since 2026-11-11:
+
+    ur5etool0 -> DROID wrist-camera mount (7 mm plate, an arm carrying the D435i)
+              -> UR-to-Robotiq adapter (11 mm) -> 2F-85
+
+  The adapter and the gripper are the official robotiq_description macros (no ros2_control block:
+  the gripper is driven through the URCap by real_steve_gripper). The mount and the D435i housing
+  are boxes with the dimensions and calibrated pose the colleagues measured (steve_simulation,
+  branch test, components/gripper/robotiq_2f_85.urdf.xacro). The camera's optical frames are not
+  here: they come from its calibration, with the camera launch.
+
+  Frames: robotiq_85_base_link, gripper_tcp (between the fingertips, 0.145 m from the gripper base:
+  use as the end-effector tip). Finger joint: robotiq_85_left_knuckle_joint, 0 = open,
+  0.8 = closed in this model; the other finger joints mimic it.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find robotiq_description)/urdf/ur_to_robotiq_adapter.urdf.xacro"/>
+  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_2f_85_macro.urdf.xacro"/>
+
+  <xacro:macro name="real_steve_droid_box" params="xyz size">
+    <visual>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><box size="${size}"/></geometry>
+      <material name="real_steve_mount_black"><color rgba="0.12 0.12 0.12 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><box size="${size}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="real_steve_robotiq_2f85" params="parent">
+
+    <!-- DROID camera mount: plate on the flange, arm, the camera's plate -->
+    <joint name="droid_camera_mount_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="droid_camera_mount"/>
+    </joint>
+    <link name="droid_camera_mount">
+      <xacro:real_steve_droid_box xyz="0 0 0.002" size="0.075 0.075 0.010"/>
+      <xacro:real_steve_droid_box xyz="-0.0063 -0.0651 -0.0064" size="0.064 0.034 0.019"/>
+      <xacro:real_steve_droid_box xyz="-0.0063 -0.0959 -0.0137" size="0.064 0.027 0.015"/>
+      <inertial>
+        <mass value="0.05"/>
+        <origin xyz="0 -0.04 0"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+    </link>
+
+    <!-- D435i housing at its calibrated pose (2026-11-11); not an optical frame -->
+    <joint name="droid_d435i_joint" type="fixed">
+      <origin xyz="-0.03957 -0.08518 0.01142" rpy="${radians(-20.17)} ${radians(-2.13)} ${radians(-1.31)}"/>
+      <parent link="${parent}"/>
+      <child link="droid_d435i"/>
+    </joint>
+    <link name="droid_d435i">
+      <visual>
+        <origin xyz="0.0325 0 -0.010" rpy="0 0 0"/>
+        <geometry><box size="0.090 0.025 0.025"/></geometry>
+        <material name="real_steve_d435i_silver"><color rgba="0.75 0.75 0.78 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0.0325 0 -0.010" rpy="0 0 0"/>
+        <geometry><box size="0.090 0.025 0.025"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.072"/>
+        <origin xyz="0.0325 0 -0.010"/>
+        <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+      </inertial>
+    </link>
+
+    <!-- top of the mount's 7 mm plate, where the adapter sits -->
+    <joint name="droid_camera_mount_top_joint" type="fixed">
+      <origin xyz="0 0 0.007" rpy="0 0 0"/>
+      <parent link="droid_camera_mount"/>
+      <child link="droid_camera_mount_top"/>
+    </joint>
+    <link name="droid_camera_mount_top"/>
+
+    <!-- adapter: ur_to_robotiq_link, then gripper_mount_link 11 mm above it -->
+    <xacro:ur_to_robotiq prefix="" connected_to="droid_camera_mount_top" rotation="${pi/2}"/>
+
+    <xacro:robotiq_gripper name="robotiq_2f85" prefix="" parent="gripper_mount_link" include_ros2_control="false">
+      <origin xyz="0 0 0" rpy="0 0 ${-pi/2}"/>
+    </xacro:robotiq_gripper>
+
+    <joint name="gripper_tcp_joint" type="fixed">
+      <origin xyz="0 0 0.145" rpy="0 0 0"/>
+      <parent link="robotiq_85_base_link"/>
+      <child link="gripper_tcp"/>
+    </joint>
+    <link name="gripper_tcp"/>
+  </xacro:macro>
+
+</robot>

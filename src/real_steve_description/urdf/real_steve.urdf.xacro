@@ -3,16 +3,23 @@
   Steve: Neobotix MPO-700 base, UR5e arm on the cabinet, Robotiq 2F-85 gripper.
 
     xacro real_steve.urdf.xacro [wheel_joint_type:=fixed|continuous] [kinematics_params:=<file>]
+                                [arm_tool:=robotiq_2f85|none]
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="real_steve">
 
   <xacro:arg name="wheel_joint_type" default="fixed"/>
   <xacro:arg name="kinematics_params" default="$(find ur_description)/config/ur5e/default_kinematics.yaml"/>
+  <xacro:arg name="arm_tool" default="robotiq_2f85"/>
 
   <xacro:include filename="$(find real_steve_description)/urdf/mpo_700.urdf.xacro"/>
   <xacro:include filename="$(find real_steve_description)/urdf/ur5e_arm.urdf.xacro"/>
+  <xacro:include filename="$(find real_steve_description)/urdf/robotiq_2f85.urdf.xacro"/>
 
   <xacro:real_steve_mpo_700 wheel_joint_type="$(arg wheel_joint_type)"/>
   <xacro:real_steve_ur5e kinematics_params_file="$(arg kinematics_params)"/>
+
+  <xacro:if value="${'$(arg arm_tool)' == 'robotiq_2f85'}">
+    <xacro:real_steve_robotiq_2f85 parent="ur5etool0"/>
+  </xacro:if>
 
 </robot>
