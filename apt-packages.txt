@@ -1,0 +1,27 @@
+# Everything this workspace needs from apt (ROS 2 Humble, Ubuntu 22.04).
+# The Docker image installs this list; on the robot: scripts/install_deps.sh (later phase).
+
+# robot model
+ros-humble-xacro
+ros-humble-urdf
+ros-humble-robot-state-publisher
+ros-humble-joint-state-publisher
+ros-humble-ur-description
+ros-humble-robotiq-description
+
+# arm
+ros-humble-ur-robot-driver
+ros-humble-ur-calibration
+
+# joystick
+ros-humble-joy
+ros-humble-teleop-twist-joy
+
+# base
+ros-humble-topic-tools
+
+# gripper bridge
+ros-humble-control-msgs
+
+# networking
+ros-humble-rmw-fastrtps-cpp

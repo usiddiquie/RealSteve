@@ -1,0 +1,31 @@
+# Upstream source packages, imported into src/upstream/ (not tracked in this repo):
+#   vcs import src/upstream < real_steve.repos
+# Everything is pinned to a commit so a build today and a build next year are the same.
+# Official Neobotix repositories only, unmodified.
+repositories:
+  # base drivers, branch humble
+  neo_relayboard_v2-2:
+    type: git
+    url: https://github.com/neobotix/neo_relayboard_v2-2.git
+    version: c47912b11a514af1ba31fb48ff989df404988c8a
+  neo_kinematics_omnidrive2:
+    type: git
+    url: https://github.com/neobotix/neo_kinematics_omnidrive2.git
+    version: f3a6bd57aa9b7d8fd9c7af6419a85c50a673a4c9
+  neo_sick_s300-2:
+    type: git
+    url: https://github.com/neobotix/neo_sick_s300-2.git
+    version: 2c7038b6843087d8a9da9d5827c079b46f714f9a
+  # messages and helpers: no humble branch; the commits the robot's current workspace uses
+  neo_msgs2:
+    type: git
+    url: https://github.com/neobotix/neo_msgs2.git
+    version: 9ab0770d2e48a0eb9f2d4d159ad2c68639609231
+  neo_srvs2:
+    type: git
+    url: https://github.com/neobotix/neo_srvs2.git
+    version: e14850faf7161e00037876824b59d42d37b62718
+  neo_common2:
+    type: git
+    url: https://github.com/neobotix/neo_common2.git
+    version: 8d5a3c8cd3032f490719d4ff90de39ccdca24ef1
