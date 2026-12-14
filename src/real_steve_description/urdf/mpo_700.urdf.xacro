@@ -89,12 +89,8 @@
   </xacro:macro>
 
   <xacro:macro name="real_steve_mpo_700" params="wheel_joint_type:=fixed">
+    <!-- no <inertial> on the root link: KDL (robot_state_publisher) cannot use one and warns -->
     <link name="base_link">
-      <inertial>
-        <mass value="140"/>
-        <origin xyz="0 0 0"/>
-        <inertia ixx="7.8" ixy="0" ixz="0" iyy="7.8" iyz="0" izz="7.8"/>
-      </inertial>
       <visual>
         <origin rpy="0 0 -1.571" xyz="0 0 0"/>
         <geometry><mesh filename="${neo_mesh}/MPO-700-BODY.dae" scale="${mm}"/></geometry>
