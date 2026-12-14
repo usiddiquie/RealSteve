@@ -12,7 +12,7 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 |---|---|---|
 | `arm_tool` | `robotiq_2f85` | or `none` (ends at `ur5etool0`) |
 | `wheel_joint_type` | `fixed` | `continuous`: wheels and casters follow `/joint_states` |
-| `kinematics_params` | UR's nominal ur5e values | the arm's own calibration from `ur_calibration` |
+| `kinematics_params` | `config/ur5e_calibration.yaml`: this arm's factory calibration (read 2026-12-14) | another calibration file, e.g. UR's nominal `ur_description/config/ur5e/default_kinematics.yaml` |
 
 | File | Contents | Source |
 |---|---|---|

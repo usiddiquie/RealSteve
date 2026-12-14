@@ -8,7 +8,7 @@
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="real_steve">
 
   <xacro:arg name="wheel_joint_type" default="fixed"/>
-  <xacro:arg name="kinematics_params" default="$(find ur_description)/config/ur5e/default_kinematics.yaml"/>
+  <xacro:arg name="kinematics_params" default="$(find real_steve_description)/config/ur5e_calibration.yaml"/>
   <xacro:arg name="arm_tool" default="robotiq_2f85"/>
 
   <xacro:include filename="$(find real_steve_description)/urdf/mpo_700.urdf.xacro"/>

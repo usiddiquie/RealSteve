@@ -20,7 +20,7 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'kinematics_params',
             default_value=PathJoinSubstitution(
-                [FindPackageShare('ur_description'), 'config', 'ur5e', 'default_kinematics.yaml']),
+                [FindPackageShare('real_steve_description'), 'config', 'ur5e_calibration.yaml']),
             description="the arm's calibration (ur_calibration output)"),
     ]
     robot_description = ParameterValue(Command([
