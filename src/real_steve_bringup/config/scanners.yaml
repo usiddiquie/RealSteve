@@ -1,0 +1,35 @@
+# The two SICK S300 safety laser scanners (official neo_sick_s300-2 driver and its angle filter).
+#   lidar_1: front right corner, lidar_2: back left corner (poses in real_steve_description).
+# Each publishes lidar_<n>/scan (270°, ~12.7 Hz); the filter republishes it as lidar_<n>/scan_filtered
+# with only ±2.27 rad (±130°) kept: the outermost 5° on each side see the robot's own body.
+#
+# The scanners' protective fields (configured in the scanner itself, not here) stop the base through
+# the relayboard: emergency_stop_state.scanner_stop.
+
+/lidar_1/s300:
+  ros__parameters:
+    port: /dev/neo-s300-1                 # udev: FTDI dual RS232 (also the relayboard's chip), interface 1
+    baud: 500000
+    scan_cycle_time: 0.040
+    scan_duration: 0.025
+    scan_delay: 0.045
+    frame_id: lidar_1_link
+
+/lidar_2/s300:
+  ros__parameters:
+    # By serial number. The udev name /dev/neo-s300-2 matches ANY FTDI 6001/6015 adapter: on 2026-11-05
+    # it went to another USB-serial device on the robot, and the driver opened that one at 500000 baud.
+    port: /dev/serial/by-id/usb-FTDI_USB-RS422_Cable_FT75P0SM-if00-port0
+    baud: 500000
+    scan_cycle_time: 0.040
+    scan_duration: 0.025
+    scan_delay: 0.045
+    frame_id: lidar_2_link
+
+/lidar_1/scan_filter:
+  ros__parameters:
+    scan_intervals: [-2.27, 2.27]         # [rad] kept: pairs of (from, to)
+
+/lidar_2/scan_filter:
+  ros__parameters:
+    scan_intervals: [-2.27, 2.27]
