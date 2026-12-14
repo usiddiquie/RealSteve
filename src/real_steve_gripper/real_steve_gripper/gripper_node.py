@@ -11,8 +11,9 @@ Topic   joint_states    the knuckle joint (robotiq_85_left_knuckle_joint) at pub
 Service ~/activate      std_srvs/Trigger. Activation OPENS AND CLOSES THE GRIPPER FULLY: keep hands and
                         objects out. Needed after the gripper lost power; commands are refused until then.
 
-The gripper is only reachable while the URCap owns the tool connector: with the UR driver's tool
-communication on, the URCap answers '?' (then this node logs it and publishes nothing).
+The gripper is only reachable while the URCap owns the tool connector and is connected to it (pendant:
+UR+ toolbar, Connect). Otherwise the URCap answers '?' and this node logs it and publishes nothing.
+The URCap addresses grippers by Modbus ID: parameter gripper_id (Steve's: 4).
 """
 import time
 
@@ -41,7 +42,8 @@ class GripperNode(Node):
         self.default_force = p('default_force', 100)      # 0..255 register, used when max_effort is 0
         self.force_range = (p('min_force', 20.0), p('max_force', 235.0))  # [N] 2F-85
         self.move_timeout = p('move_timeout', 8.0)        # [s]
-        self.gripper = URCapGripper(p('host', '192.168.1.102'), p('port', 63352))
+        self.gripper = URCapGripper(p('host', '192.168.1.102'), p('port', 63352),
+                                    gripper_id=p('gripper_id', 4))  # Steve's 2F-85: Modbus ID 4
         self.position = None
         self._unreachable_logged = False
 
@@ -63,8 +65,8 @@ class GripperNode(Node):
                                    throttle_duration_sec=10.0)
             return None
         if value is None and not self._unreachable_logged:
-            self.get_logger().error("the URCap answers '?': it cannot reach the gripper (tool communication "
-                                    'of the UR driver on? tool voltage 0 V?)')
+            self.get_logger().error(f"the URCap answers '?': no gripper with ID {self.gripper.gripper_id} "
+                                    '(pendant: UR+ toolbar, Connect; UR driver tool communication must be off)')
         self._unreachable_logged = value is None
         return value
 
