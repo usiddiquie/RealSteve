@@ -6,7 +6,7 @@ drivers (unmodified, pinned) and apt packages. Nothing from the colleagues' `ste
 
 | Package | Contents | Status |
 |---|---|---|
-| `real_steve_description` | robot model: MPO-700 base, UR5e turned +90°, 2F-85, two S300 scanners | skeleton (Phase 2) |
+| `real_steve_description` | robot model: MPO-700 base, UR5e turned +90°, 2F-85, two S300 scanners | done, checked against the robot (Phase 2) |
 | `real_steve_bringup` | launch files and configs: base, scanners, joystick, arm, Fast DDS | skeleton (Phases 3–5) |
 | `real_steve_gripper` | 2F-85 through the Robotiq URCap socket: `GripperCommand` action, finger joint state | skeleton (Phase 6) |
 
@@ -20,6 +20,7 @@ Upstream (`real_steve.repos`, imported to `src/upstream/`): `neo_relayboard_v2-2
 scripts/build.sh            # image + import upstream + colcon build
 scripts/build.sh --clean    # from scratch
 scripts/build.sh --shell    # a shell in the build container
+scripts/run.sh ros2 launch real_steve_description view.launch.py   # any command, with display
 ```
 
 The container is Ubuntu 22.04 + ROS 2 Humble, like the robot PC, and writes files as your user.
@@ -31,7 +32,7 @@ real_steve_ws/
 ├── real_steve.repos     upstream source repos, pinned
 ├── apt-packages.txt     everything from apt
 ├── docker/Dockerfile    build environment
-├── scripts/build.sh
+├── scripts/           build.sh, run.sh, compare_urdf.py
 ├── system/              robot PC setup outside ROS (udev, CAN)
 └── src/
     ├── real_steve_description/
