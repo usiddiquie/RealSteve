@@ -11,6 +11,7 @@ Launch files and configuration that start Steve's hardware.
 | `arm.launch.py` | UR5e driver (apt) with our calibration: controllers, dashboard client, controller stopper |
 | `gripper.launch.py` | `real_steve_gripper`: 2F-85 over the Robotiq URCap socket, `/gripper_controller/gripper_cmd` |
 | `teleop.launch.py` | `joy_node` → `joy_guard` → `teleop_twist_joy` (F710, hold RB to drive) |
+| `camera.launch.py` | D435i gripper camera (`realsense2_camera`): `/gripper_camera/camera/*`; in `bringup.launch.py` only with `camera:=true` |
 
 | Config | For |
 |---|---|
@@ -18,6 +19,7 @@ Launch files and configuration that start Steve's hardware.
 | `relayboard_v2.yaml` | relayboard: port, battery, all relayboard drives off |
 | `scanners.yaml` | S300 ports (back one by serial number), frames, ±2.27 rad kept |
 | `teleop.yaml` | joystick mapping and speeds (0.3 m/s, 0.4 rad/s) |
+| `camera.yaml` | D435i: serial number, depth + colour 640×480 @ 15 Hz, aligned depth, frame prefix `gripper_camera` |
 
 Only one bringup may run on the robot: two nodes on the same CAN bus or serial port interfere.
 
@@ -121,3 +123,37 @@ What it took:
 - After a UR controller restart the UR driver does not reconnect: restart our bringup.
 
 Activation (`/gripper_controller/activate`) is never automatic: it opens and closes the gripper fully.
+
+## Gripper camera and its calibration, 2026-12-15
+
+**Camera.** RealSense D435i, serial 141722078001, firmware 5.14.0. It is on **USB 2.1** (port `1-3.1`,
+behind a hub), so depth and colour together run at 640×480 @ 15 Hz (measured 14–15 Hz each); higher
+modes need USB 3. Factory intrinsics, no distortion:
+
+| Stream | fx | fy | cx | cy | FOV |
+|---|---|---|---|---|---|
+| colour 640×480 | 604.140 | 603.596 | 318.468 | 241.007 | 55.8° × 43.4° |
+| colour 1280×720 | 906.210 | 905.393 | 637.703 | 361.511 | 70.5° × 43.4° |
+| depth 640×480 | 385.065 | 385.065 | 321.432 | 232.365 | 79.5° × 63.9° |
+
+Depth to colour (factory): 14.9 mm along x, rotation under 0.5°. Depth units 1 mm.
+
+**Calibration of the camera on the wrist.** Robot facing the table (top 0.72 m above the floor), a
+5 cm cube on the robot's centre line about 0.67 m ahead. The arm went through the colleagues' 8
+calibration poses (`steve_ros2_ws` branch `test`, `scripts/gripper_camera_calib_poses.sh`) plus
+their home pose, each one slow joint move with someone at the E-stop; at every stop colour + depth
+were saved. One least-squares fit for the camera pose in `ur5etool0`, the table plane and the cube's
+top centre: every table point lies on one plane and the cube's top centre is the same point in every
+view. The table was not assumed level.
+
+| Check | colleagues' 2026-11-11 pose | ours, 2026-12-15 |
+|---|---|---|
+| cube top centre, scatter between views | 5–14 mm | 0.7–2.3 mm |
+| table height per view, mean offset | −5.6 … +5.4 mm | −1.1 … +0.6 mm |
+| table slope (free in the fit) | changes per view, up to 2.8° | 0.07° / 0.04° |
+| table height | 0.722 m | 0.718 m (tape: 0.72 m) |
+
+Leaving any one view out moves the result by at most 1.6 mm and 0.15°. The result differs from the
+2026-11-11 pose by 4.2 mm and 1.85°, mostly in the camera's tilt. These checks use the same views as
+the fit; a level table at the taped height is the independent sign. Not yet measured: the error when
+the gripper goes to a point the camera found.

@@ -6,8 +6,8 @@ drivers (unmodified, pinned) and apt packages. Nothing from the colleagues' `ste
 
 | Package | Contents | Status |
 |---|---|---|
-| `real_steve_description` | robot model: MPO-700 base, UR5e turned +90°, 2F-85, two S300 scanners | done, checked against the robot (Phase 2) |
-| `real_steve_bringup` | launch files and configs: base, scanners, joystick, arm, Fast DDS | base, joystick, scanners, arm done and tested on the robot (Phases 3–6) |
+| `real_steve_description` | robot model: MPO-700 base, UR5e turned +90°, 2F-85, two S300 scanners, gripper camera frame | done, checked against the robot (Phase 2); camera pose calibrated 2026-12-15 |
+| `real_steve_bringup` | launch files and configs: base, scanners, joystick, arm, Fast DDS | base, joystick, scanners, arm and gripper camera done and tested on the robot (Phases 3–6, camera 2026-12-15) |
 | `real_steve_gripper` | 2F-85 through the Robotiq URCap socket: `GripperCommand` action, finger joint state | done, tested on the robot (Phase 6) |
 
 Upstream (`real_steve.repos`, imported to `src/upstream/`): `neo_relayboard_v2-2`,
