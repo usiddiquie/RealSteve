@@ -7,9 +7,13 @@
 
   The adapter and the gripper are the official robotiq_description macros (no ros2_control block:
   the gripper is driven through the URCap by real_steve_gripper). The mount and the D435i housing
-  are boxes with the dimensions and calibrated pose the colleagues measured (steve_simulation,
-  branch test, components/gripper/robotiq_2f_85.urdf.xacro). The camera's optical frames are not
-  here: they come from its calibration, with the camera launch.
+  are boxes with the dimensions the colleagues measured (steve_simulation, branch test,
+  components/gripper/robotiq_2f_85.urdf.xacro).
+
+  Camera: gripper_camera_link (the D435i's ROS camera_link) sits at our calibration of 2026-12-15
+  (8 views of a cube on a table; cube scatter 0.7-2.3 mm, table level, see real_steve_bringup
+  README). The camera driver (camera.launch.py) adds the optical frames below it from the factory
+  calibration, e.g. gripper_camera_color_optical_frame.
 
   Frames: robotiq_85_base_link, gripper_tcp (between the fingertips, 0.145 m from the gripper base:
   use as the end-effector tip). Finger joint: robotiq_85_left_knuckle_joint, 0 = open,
@@ -51,9 +55,10 @@
       </inertial>
     </link>
 
-    <!-- D435i housing at its calibrated pose (2026-11-11); not an optical frame -->
+    <!-- D435i housing, placed at the colour optical frame of the 2026-12-15 calibration (was the
+         colleagues' 2026-11-11 calibration: xyz -0.03957 -0.08518 0.01142, rpy -20.17 -2.13 -1.31 deg) -->
     <joint name="droid_d435i_joint" type="fixed">
-      <origin xyz="-0.03957 -0.08518 0.01142" rpy="${radians(-20.17)} ${radians(-2.13)} ${radians(-1.31)}"/>
+      <origin xyz="-0.03652 -0.08741 0.01333" rpy="${radians(-21.776)} ${radians(-1.560)} ${radians(-0.544)}"/>
       <parent link="${parent}"/>
       <child link="droid_d435i"/>
     </joint>
@@ -73,6 +78,17 @@
         <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
       </inertial>
     </link>
+
+    <!-- the camera's ROS camera_link (= depth frame: x forward, y left, z up), calibrated 2026-12-15:
+         colour optical frame in tool0 xyz -0.03652 -0.08741 0.01333, quaternion xyzw
+         -0.188934 -0.012472 -0.007235 0.981884, combined with the camera's factory
+         camera_link -> colour optical transform. The driver publishes the frames below this one. -->
+    <joint name="gripper_camera_joint" type="fixed">
+      <origin xyz="-0.02166 -0.08696 0.01398" rpy="${radians(-3.841)} ${radians(-68.036)} ${radians(93.460)}"/>
+      <parent link="${parent}"/>
+      <child link="gripper_camera_link"/>
+    </joint>
+    <link name="gripper_camera_link"/>
 
     <!-- top of the mount's 7 mm plate, where the adapter sits -->
     <joint name="droid_camera_mount_top_joint" type="fixed">

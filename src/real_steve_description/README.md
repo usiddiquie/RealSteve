@@ -18,8 +18,16 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 |---|---|---|
 | `urdf/mpo_700.urdf.xacro` | base, scanners, 4 omnidrive modules | neo_simulation2 (MIT) |
 | `urdf/ur5e_arm.urdf.xacro` | cabinet, UR5e (`tf_prefix` `ur5e`) at x 0.133, z 0.416 from `cabinet_link`, yaw +90° | neo_simulation2, ur_description |
-| `urdf/robotiq_2f85.urdf.xacro` | DROID mount, D435i housing, adapter, 2F-85, `gripper_tcp` | robotiq_description, colleagues' measurements |
+| `urdf/robotiq_2f85.urdf.xacro` | DROID mount, D435i housing, `gripper_camera_link`, adapter, 2F-85, `gripper_tcp` | robotiq_description, colleagues' measurements, our camera calibration (2026-12-15) |
 | `meshes/neobotix/` | base, wheel, caster, cabinet, S300 meshes | neo_simulation2 (MIT), see its README |
+
+## Gripper camera frame
+
+`gripper_camera_link` (the D435i's ROS `camera_link`) is fixed to `ur5etool0` at our calibration of
+2026-12-15; the camera driver (`real_steve_bringup camera.launch.py`) adds the depth and colour
+frames below it. `ur5etool0` → `gripper_camera_color_optical_frame`: xyz (−0.03652, −0.08741,
+0.01333) m, quaternion xyzw (−0.188934, −0.012472, −0.007235, 0.981884). Method and checks: the
+calibration section of the `real_steve_bringup` README.
 
 ## Checked against the robot (2026-12-14)
 
