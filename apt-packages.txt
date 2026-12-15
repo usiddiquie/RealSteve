@@ -27,5 +27,8 @@ ros-humble-topic-tools
 # gripper bridge
 ros-humble-control-msgs
 
+# gripper camera (RealSense D435i)
+ros-humble-realsense2-camera
+
 # networking
 ros-humble-rmw-fastrtps-cpp

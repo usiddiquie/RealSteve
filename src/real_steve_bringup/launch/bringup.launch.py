@@ -1,6 +1,7 @@
 """Steve's hardware bringup: the robot model and every part that is switched on.
 
     ros2 launch real_steve_bringup bringup.launch.py [base:=true] [teleop:=true] [scanners:=true] [arm:=true] [gripper:=true]
+        [camera:=false]
         [arm_tool:=robotiq_2f85|none] [wheel_joint_type:=fixed|continuous]
 
 Run only one bringup on the robot at a time: two nodes on the same CAN bus or serial port interfere.
@@ -26,6 +27,7 @@ def generate_launch_description():
         DeclareLaunchArgument('scanners', default_value='true', description='both S300 laser scanners'),
         DeclareLaunchArgument('arm', default_value='true', description='UR5e driver'),
         DeclareLaunchArgument('gripper', default_value='true', description='Robotiq 2F-85 via the URCap socket'),
+        DeclareLaunchArgument('camera', default_value='false', description='D435i gripper camera (USB)'),
         DeclareLaunchArgument('arm_tool', default_value='robotiq_2f85'),
         DeclareLaunchArgument('wheel_joint_type', default_value='fixed'),
     ]
@@ -37,4 +39,5 @@ def generate_launch_description():
         include('scanners', IfCondition(LaunchConfiguration('scanners'))),
         include('arm', IfCondition(LaunchConfiguration('arm'))),
         include('gripper', IfCondition(LaunchConfiguration('gripper'))),
+        include('camera', IfCondition(LaunchConfiguration('camera'))),
     ])

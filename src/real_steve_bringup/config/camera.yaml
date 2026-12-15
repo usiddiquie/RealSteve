@@ -1,0 +1,22 @@
+# Gripper camera: RealSense D435i (serial 141722078001, firmware 5.14.0) on the DROID wrist mount,
+# driven by realsense2_camera from apt. Its frames hang below gripper_camera_link, which the robot
+# model places at our calibration of 2026-12-15.
+#
+# The camera is on USB 2.1 (port 1-3.1, behind a hub): depth and colour together at 640x480 run at
+# 15 Hz (measured 13-15 Hz). On USB 3, 1280x720 x 30 would be possible.
+/gripper_camera/camera:
+  ros__parameters:
+    serial_no: "141722078001"
+    camera_name: gripper_camera            # frame prefix: gripper_camera_link, gripper_camera_color_optical_frame, ...
+    depth_module.depth_profile: 640x480x15
+    rgb_camera.color_profile: 640x480x15
+    enable_color: true
+    enable_depth: true
+    enable_infra1: false
+    enable_infra2: false
+    enable_gyro: false
+    enable_accel: false
+    align_depth.enable: true               # aligned_depth_to_color/image_raw: depth in the colour camera's pixels
+    pointcloud.enable: false
+    publish_tf: true                       # gripper_camera_link -> depth / colour frames (factory calibration)
+    tf_publish_rate: 0.0                   # static
