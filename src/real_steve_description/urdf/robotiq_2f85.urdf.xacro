@@ -15,6 +15,8 @@
   README). The camera driver (camera.launch.py) adds the optical frames below it from the factory
   calibration, e.g. gripper_camera_color_optical_frame.
 
+  The gripper sits 4 mm off the flange axis along -x of tool0 (measured, see droid_camera_mount_top_joint).
+
   Frames: robotiq_85_base_link, gripper_tcp (between the fingertips, 0.145 m from the gripper base:
   use as the end-effector tip). Finger joint: robotiq_85_left_knuckle_joint, 0 = open,
   0.8 = closed in this model; the other finger joints mimic it.
@@ -90,9 +92,11 @@
     </joint>
     <link name="gripper_camera_link"/>
 
-    <!-- top of the mount's 7 mm plate, where the adapter sits -->
+    <!-- top of the mount's 7 mm plate, where the adapter sits. 4 mm along -x of tool0 (the fingers' closing
+         axis): measured 2026-12-15, the fingers centred a free cube 3.5-3.7 mm on that side of the model's
+         centre in two grasps 90 deg apart, and their outlines in the camera are 4 mm off the same way -->
     <joint name="droid_camera_mount_top_joint" type="fixed">
-      <origin xyz="0 0 0.007" rpy="0 0 0"/>
+      <origin xyz="-0.004 0 0.007" rpy="0 0 0"/>
       <parent link="droid_camera_mount"/>
       <child link="droid_camera_mount_top"/>
     </joint>

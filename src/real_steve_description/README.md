@@ -29,6 +29,13 @@ frames below it. `ur5etool0` → `gripper_camera_color_optical_frame`: xyz (−0
 0.01333) m, quaternion xyzw (−0.188934, −0.012472, −0.007235, 0.981884). Method and checks: the
 calibration section of the `real_steve_bringup` README.
 
+## Gripper offset
+
+The adapter and gripper sit 4 mm along −x of `ur5etool0` (`droid_camera_mount_top_joint`), so
+`gripper_tcp` is at (−0.004, 0, 0.163) m in `ur5etool0`. Measured 2026-12-15: closing the fingers on
+a free 5 cm cube pushed it 3.5 and 3.7 mm towards −x of tool0, in two grasps whose closing axes were
+90° apart on the table, and the fingers' outlines in the wrist camera are 4 mm off the same way.
+
 ## Checked against the robot (2026-12-14)
 
 With `scripts/compare_urdf.py` (all joints at zero):
