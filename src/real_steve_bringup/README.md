@@ -138,7 +138,22 @@ modes need USB 3. Factory intrinsics, no distortion:
 
 Depth to colour (factory): 14.9 mm along x, rotation under 0.5°. Depth units 1 mm.
 
-**Calibration of the camera on the wrist.** Robot facing the table (top 0.72 m above the floor), a
+**Calibration of the camera on the wrist, 2026-12-26 (in the model).** Since 2026-12-15 the camera had turned 0.6° on
+its mount, and on 2026-12-26 it turned another 0.9° when it pressed against the forearm (`check_arm_path.py` now
+checks that). New: the A4 ChArUco board of the tower camera's calibration, 12 arm poses 0.45 to 1.1 m from it, in one fit
+with that calibration's 6 places (board size, focal length and ZED pose shared).
+
+| Check | result |
+|---|---|
+| each half of the 12 views predicted from the other half | 0.36 px (0.3–0.7 mm at 0.45–1.1 m, along the image) |
+| error of the pose (1 sd) | about 1 mm, 0.1° |
+| focal length against the factory value | −0.8 ± 0.13 % |
+
+The pose is the one that goes with the lower focal length. The driver still publishes the factory intrinsics: at the image's
+edge, 0.5 m away, that puts a point about 2 mm too far in. With the factory focal length the fit would move the camera
+3.5 mm along its axis instead and predict the views equally well (0.37 px). After any contact calibrate again.
+
+**The one before, 2026-12-15.** Robot facing the table (top 0.72 m above the floor), a
 5 cm cube on the robot's centre line about 0.67 m ahead. The arm went through the colleagues' 8
 calibration poses (`steve_ros2_ws` branch `test`, `scripts/gripper_camera_calib_poses.sh`) plus
 their home pose, each one slow joint move with someone at the E-stop; at every stop colour + depth

@@ -27,9 +27,9 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 ## Gripper camera frame
 
 `gripper_camera_link` (the D435i's ROS `camera_link`) is fixed to `ur5etool0` at our calibration of
-2026-12-15; the camera driver (`real_steve_bringup camera.launch.py`) adds the depth and colour
-frames below it. `ur5etool0` → `gripper_camera_color_optical_frame`: xyz (−0.03652, −0.08741,
-0.01333) m, quaternion xyzw (−0.188934, −0.012472, −0.007235, 0.981884). Method and checks: the
+2026-12-26; the camera driver (`real_steve_bringup camera.launch.py`) adds the depth and colour
+frames below it. `ur5etool0` → `gripper_camera_color_optical_frame`: xyz (−0.03844, −0.08861,
+0.01230) m, quaternion xyzw (−0.193657, −0.008993, −0.000896, 0.981028). Method and checks: the
 calibration section of the `real_steve_bringup` README.
 
 ## Camera tower (2026-12-26)
@@ -45,8 +45,7 @@ and ± 0.1° (1 sd). With each place left out of the fit in turn, ZED and arm pu
 and 1.7 mm apart: the worst are the place at the left (mostly depth) and the farthest one (1.85 m, outside the
 distances of the others). Calibrate again whenever the mount or the camera was touched.
 
-The same fit says the wrist camera has turned about 0.5° on its mount since its calibration of 2026-12-15 (above);
-that is **not** yet in the model.
+The same fit showed that the wrist camera had turned on its mount since 2026-12-15; it was calibrated again (above).
 
 `scripts/check_arm_path.py` (clearances from the collision meshes, arm joints pan, lift, elbow, wrist 1-3); it also checks the
 gripper and its camera against the forearm and wrist 1, which touch with the elbow folded and the hand tilted, e.g. at
