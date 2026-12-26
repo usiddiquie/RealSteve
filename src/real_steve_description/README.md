@@ -48,7 +48,9 @@ distances of the others). Calibrate again whenever the mount or the camera was t
 The same fit says the wrist camera has turned about 0.5° on its mount since its calibration of 2026-12-15 (above);
 that is **not** yet in the model.
 
-`scripts/check_arm_path.py` (clearances from the collision meshes, arm joints pan, lift, elbow, wrist 1-3):
+`scripts/check_arm_path.py` (clearances from the collision meshes, arm joints pan, lift, elbow, wrist 1-3); it also checks the
+gripper and its camera against the forearm and wrist 1, which touch with the elbow folded and the hand tilted, e.g. at
+`[-2.332, -1.155, 2.534, -3.626, -2.693, -2.741]`; cables and plugs are not in the model):
 
 | Pose or move | to the tower's box |
 |---|---|

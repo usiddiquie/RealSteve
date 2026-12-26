@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Clearances of the arm along a joint-space path, from the model's collision geometry. Runs on a PC; moves nothing.
 
-    check_arm_path.py model.urdf MESH_DIR "q1 .. q6" "q1 .. q6" [...] [--margin 0.05]
+    check_arm_path.py model.urdf MESH_DIR "q1 .. q6" "q1 .. q6" [...] [--margin 0.05] [--hand-margin 0.03]
 
 model.urdf: xacro output of real_steve.urdf.xacro. MESH_DIR: searched (also below) for the mesh files by name. Each
 pose is six joints [rad] in the order pan, lift, elbow, wrist 1-3; between poses every joint moves linearly, as one
 FollowJointTrajectory point does. Printed per segment: the smallest distance from the moving arm (upper arm to gripper,
 points on its surfaces ~1 cm apart) to the camera tower's box, the cabinet, the base and the floor, and of forearm, wrist
-and gripper to the arm's own lower part. Only the robot: nothing in the room. Exit code 1 below --margin.
+and gripper to the arm's own lower part; and of the gripper and its camera to the forearm and wrist 1, which they come
+close to by design (--hand-margin; on 2026-12-26 the wrist camera pressed against the forearm at elbow 2.53, wrist 2 -2.69).
+Cables and plugs are not in the model. Only the robot: nothing in the room. Exit code 1 below a margin.
 Needs numpy, scipy, trimesh.
 """
 import argparse
@@ -96,12 +98,14 @@ def main():
     ap.add_argument('mesh_dir')
     ap.add_argument('poses', nargs='+')
     ap.add_argument('--margin', type=float, default=0.05, help='[m]')
+    ap.add_argument('--hand-margin', type=float, default=0.03, help='[m] gripper and camera to forearm and wrist 1')
     a = ap.parse_args()
     poses = [np.array([float(v) for v in p.replace(',', ' ').split()]) for p in a.poses]
     m = Model(a.urdf, a.mesh_dir)
     moving = [k for k in m.points if 'ur5eupper_arm_link' in m.chain(k)]
     outer = [k for k in moving if 'ur5eforearm_link' in m.chain(k)]
     hand = [k for k in moving if 'ur5ewrist_1_link' in m.chain(k)]
+    tool = [k for k in hand if not k.startswith('ur5e')]
     static = {'cabinet': ['cabinet_link'], 'tower': ['camera_tower_link'] if 'camera_tower_link' in m.boxes else [],
               'base': [k for k in m.points if k not in moving and not k.startswith('ur5e')
                        and k not in ('cabinet_link', 'camera_tower_link')]}
@@ -140,9 +144,12 @@ def main():
             tree = cKDTree(world['ur5eupper_arm_link'])
             for k in hand:
                 keep('own upper arm', tree.query(world[k])[0].min(), k, s)
+            tree = cKDTree(np.vstack([world[k] for k in ('ur5eforearm_link', 'ur5ewrist_1_link')]))
+            for k in tool:
+                keep('hand to forearm', tree.query(world[k])[0].min(), k, s)
         print(f'segment {i + 1}: {np.round(q0, 3).tolist()} -> {np.round(q1, 3).tolist()}, {n} poses')
         for what, (d, link, s) in low.items():
-            close = d < a.margin
+            close = d < (a.hand_margin if what == 'hand to forearm' else a.margin)
             bad |= close
             print(f'  {what:18s} {d:6.3f} m  {link} at {100 * s:.0f} %' + ('   TOO CLOSE' if close else ''))
     return 1 if bad else 0
