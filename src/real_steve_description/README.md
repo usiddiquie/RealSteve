@@ -1,7 +1,8 @@
 # real_steve_description
 
 Steve's robot model: Neobotix MPO-700 base with two SICK S300 scanners, the arm cabinet, a UR5e
-and a Robotiq 2F-85 on the DROID wrist-camera mount. No pan-tilt tower (it is not on the robot).
+a Robotiq 2F-85 on the DROID wrist-camera mount, and the ZED 2i camera tower behind the arm. No pan-tilt
+tower (it is not on the robot).
 
 ```bash
 scripts/run.sh ros2 launch real_steve_description view.launch.py     # RViz with joint sliders
@@ -11,6 +12,7 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 | Argument | Default | |
 |---|---|---|
 | `arm_tool` | `robotiq_2f85` | or `none` (ends at `ur5etool0`) |
+| `camera_tower` | `true` | `false`: without the ZED 2i tower |
 | `wheel_joint_type` | `fixed` | `continuous`: wheels and casters follow `/joint_states` |
 | `kinematics_params` | `config/ur5e_calibration.yaml`: this arm's factory calibration (read 2026-12-14) | another calibration file, e.g. UR's nominal `ur_description/config/ur5e/default_kinematics.yaml` |
 
@@ -19,6 +21,7 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 | `urdf/mpo_700.urdf.xacro` | base, scanners, 4 omnidrive modules | neo_simulation2 (MIT) |
 | `urdf/ur5e_arm.urdf.xacro` | cabinet, UR5e (`tf_prefix` `ur5e`) at x 0.133, z 0.416 from `cabinet_link`, yaw +90° | neo_simulation2, ur_description |
 | `urdf/robotiq_2f85.urdf.xacro` | DROID mount, D435i housing, `gripper_camera_link`, adapter, 2F-85, `gripper_tcp` | robotiq_description, colleagues' measurements, our camera calibration (2026-12-15) |
+| `urdf/camera_tower.urdf.xacro` | ZED 2i tower: collision box, `tower_camera_link`, `tower_camera_left_optical_frame` | tape, the mount's STL (2026-12-26) |
 | `meshes/neobotix/` | base, wheel, caster, cabinet, S300 meshes | neo_simulation2 (MIT), see its README |
 
 ## Gripper camera frame
@@ -28,6 +31,21 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 frames below it. `ur5etool0` → `gripper_camera_color_optical_frame`: xyz (−0.03652, −0.08741,
 0.01333) m, quaternion xyzw (−0.188934, −0.012472, −0.007235, 0.981884). Method and checks: the
 calibration section of the `real_steve_bringup` README.
+
+## Camera tower (2026-12-26)
+
+A 4 x 4 cm profile 0.32 m behind the arm base, with a ZED 2i on top (mount top 0.47 m above the cabinet) that
+looks to the robot's right (-y), 30° down. The collision box covers the profile, both mounts and the camera:
+20 x 14 x 50 cm (x, y, z). The camera frames are **nominal**, from the tape and the mount's STL: the left eye at
+1.187 m above the floor, where the camera's own stereo depth says 1.21 m. Calibrate before measuring with them.
+
+`scripts/check_arm_path.py` (clearances from the collision meshes, arm joints pan, lift, elbow, wrist 1-3):
+
+| Pose or move | to the tower's box |
+|---|---|
+| forward `[-1.571, -1.571, 1.571, -1.571, -1.571, -3.066]` → right side (pan -3.142) | 16 cm at least |
+| parked pose until 2026-12-19 `[-0.003, -1.563, 2.615, -1.136, -0.013, 0.165]` | 1 cm: **do not use** |
+| pose found on 2026-12-26 `[0.258, -1.452, 2.596, -1.208, -0.098, -3.066]` | the gripper inside it: **do not use** |
 
 ## Gripper offset
 
