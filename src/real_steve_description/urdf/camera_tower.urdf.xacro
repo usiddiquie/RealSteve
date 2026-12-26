@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!--
+  The camera tower behind the arm (since 2026-12-26): a 4 x 4 cm profile on the cabinet, a ZED 2i on top
+  that looks to the robot's right (-y), 30 deg down.
+
+  Measured with a tape: the tower's centre 0.32 m behind the arm base's centre, the top of the camera mount
+  0.47 m above the cabinet's top plate.
+
+  Collision: one box around the profile, both mounts and the camera, with room to spare: 14 cm across and
+  0.50 m high as chosen on the robot, but 20 cm along x, because the ZED 2i (17.5 cm) lies along x and would
+  stick out of 14 cm.
+
+  tower_camera_link (x forward, y left, z up) is the LEFT eye, tower_camera_left_optical_frame its optical
+  frame. NOMINAL, not calibrated: the tape and the mount's STL (zed2i_mount_v2_30deg_down: the camera's back
+  4.6 mm in front of and 18.7 mm above the mount's origin along its 30 deg axes, the mount's top 43.3 mm
+  above that origin), lenses 40 mm in front of the camera's back.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- parent: the arm's cabinet; xyz: the tower's foot on the cabinet's top plate -->
+  <xacro:macro name="real_steve_camera_tower" params="parent xyz">
+
+    <joint name="camera_tower_joint" type="fixed">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <parent link="${parent}"/>
+      <child link="camera_tower_link"/>
+    </joint>
+    <link name="camera_tower_link">
+      <visual>
+        <origin xyz="0 0 0.215" rpy="0 0 0"/>
+        <geometry><box size="0.04 0.04 0.43"/></geometry>
+        <material name="tower_grey"><color rgba="0.7 0.7 0.7 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.25" rpy="0 0 0"/>
+        <geometry><box size="0.20 0.14 0.50"/></geometry>
+      </collision>
+    </link>
+
+    <!-- the mount's origin: 43.3 mm below its top -->
+    <xacro:property name="tilt" value="${radians(30)}"/>
+    <xacro:property name="out" value="${0.0046 + 0.040}"/>
+    <xacro:property name="up" value="0.0187"/>
+    <joint name="tower_camera_joint" type="fixed">
+      <origin xyz="0.060 ${-out*cos(tilt) - up*sin(tilt)} ${0.47 - 0.0433 - out*sin(tilt) + up*cos(tilt)}"
+              rpy="0 ${tilt} ${-pi/2}"/>
+      <parent link="camera_tower_link"/>
+      <child link="tower_camera_link"/>
+    </joint>
+    <link name="tower_camera_link">
+      <visual>
+        <!-- the housing, 175 x 43 x 30 mm, around both eyes (120 mm apart) -->
+        <origin xyz="-0.0184 -0.060 0" rpy="0 0 0"/>
+        <geometry><box size="0.043 0.175 0.030"/></geometry>
+        <material name="tower_black"><color rgba="0.1 0.1 0.1 1"/></material>
+      </visual>
+    </link>
+
+    <joint name="tower_camera_left_optical_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+      <parent link="tower_camera_link"/>
+      <child link="tower_camera_left_optical_frame"/>
+    </joint>
+    <link name="tower_camera_left_optical_frame"/>
+  </xacro:macro>
+
+</robot>
