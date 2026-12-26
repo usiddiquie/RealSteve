@@ -21,7 +21,7 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 | `urdf/mpo_700.urdf.xacro` | base, scanners, 4 omnidrive modules | neo_simulation2 (MIT) |
 | `urdf/ur5e_arm.urdf.xacro` | cabinet, UR5e (`tf_prefix` `ur5e`) at x 0.133, z 0.416 from `cabinet_link`, yaw +90° | neo_simulation2, ur_description |
 | `urdf/robotiq_2f85.urdf.xacro` | DROID mount, D435i housing, `gripper_camera_link`, adapter, 2F-85, `gripper_tcp` | robotiq_description, colleagues' measurements, our camera calibration (2026-12-15) |
-| `urdf/camera_tower.urdf.xacro` | ZED 2i tower: collision box, `tower_camera_link`, `tower_camera_left_optical_frame` | tape, the mount's STL (2026-12-26) |
+| `urdf/camera_tower.urdf.xacro` | ZED 2i tower: collision box, `tower_camera_link`, `tower_camera_left_optical_frame` | tower: tape; camera: calibration 2026-12-26 |
 | `meshes/neobotix/` | base, wheel, caster, cabinet, S300 meshes | neo_simulation2 (MIT), see its README |
 
 ## Gripper camera frame
@@ -35,9 +35,18 @@ calibration section of the `real_steve_bringup` README.
 ## Camera tower (2026-12-26)
 
 A 4 x 4 cm profile 0.32 m behind the arm base, with a ZED 2i on top (mount top 0.47 m above the cabinet) that
-looks to the robot's right (-y), 30° down. The collision box covers the profile, both mounts and the camera:
-20 x 14 x 50 cm (x, y, z). The camera frames are **nominal**, from the tape and the mount's STL: the left eye at
-1.187 m above the floor, where the camera's own stereo depth says 1.21 m. Calibrate before measuring with them.
+looks to the robot's right (-y), 29.5° down. The collision box covers the profile, both mounts and the camera:
+22 x 14 x 50 cm (x, y, z), reaching 12 cm behind the tower's centre and 10 cm in front of it.
+
+The camera frames are **calibrated** (2026-12-26): an A4 ChArUco board in 6 places, 1.30 to 1.85 m from the ZED,
+seen by both its eyes and by the wrist camera from 26 arm poses; one least-squares fit over all pixels, with a
+small arm error per pose (0.05°, 0.5 mm). The left eye is at (-0.073, -0.033, 1.212) m in `base_link`, ± 2 mm
+and ± 0.1° (1 sd). With each place left out of the fit in turn, ZED and arm put the board 1.5, 2.5, 6.4, 2.9, 7.0
+and 1.7 mm apart: the worst are the place at the left (mostly depth) and the farthest one (1.85 m, outside the
+distances of the others). Calibrate again whenever the mount or the camera was touched.
+
+The same fit says the wrist camera has turned about 0.5° on its mount since its calibration of 2026-12-15 (above);
+that is **not** yet in the model.
 
 `scripts/check_arm_path.py` (clearances from the collision meshes, arm joints pan, lift, elbow, wrist 1-3):
 

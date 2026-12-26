@@ -1,19 +1,20 @@
 <?xml version="1.0"?>
 <!--
   The camera tower behind the arm (since 2026-12-26): a 4 x 4 cm profile on the cabinet, a ZED 2i on top
-  that looks to the robot's right (-y), 30 deg down.
+  that looks to the robot's right (-y), 29.5 deg down.
 
   Measured with a tape: the tower's centre 0.32 m behind the arm base's centre, the top of the camera mount
   0.47 m above the cabinet's top plate.
 
   Collision: one box around the profile, both mounts and the camera, with room to spare: 14 cm across and
-  0.50 m high as chosen on the robot, but 20 cm along x, because the ZED 2i (17.5 cm) lies along x and would
-  stick out of 14 cm.
+  0.50 m high as chosen on the robot, but 22 cm along x (10 cm to the front, 12 cm to the back), because the
+  ZED 2i (17.5 cm) lies along x and reaches 10.6 cm behind the tower's centre.
 
   tower_camera_link (x forward, y left, z up) is the LEFT eye, tower_camera_left_optical_frame its optical
-  frame. NOMINAL, not calibrated: the tape and the mount's STL (zed2i_mount_v2_30deg_down: the camera's back
-  4.6 mm in front of and 18.7 mm above the mount's origin along its 30 deg axes, the mount's top 43.3 mm
-  above that origin), lenses 40 mm in front of the camera's back.
+  frame. CALIBRATED on 2026-12-26: an A4 ChArUco board in 6 places, 1.30 to 1.85 m from the ZED, seen by both
+  its eyes and by the wrist camera (26 arm poses). Error bars (1 sd): 2 mm, 0.1 deg. Each place left out of
+  the fit in turn: ZED and arm put the board 1.5 to 7.0 mm apart, 1.7 mm for the place kept as the final check.
+  Factory calibration of the ZED: SN 35477861. Calibrate again whenever the mount or the camera was touched.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
@@ -32,18 +33,14 @@
         <material name="tower_grey"><color rgba="0.7 0.7 0.7 1"/></material>
       </visual>
       <collision>
-        <origin xyz="0 0 0.25" rpy="0 0 0"/>
-        <geometry><box size="0.20 0.14 0.50"/></geometry>
+        <origin xyz="-0.01 0 0.25" rpy="0 0 0"/>
+        <geometry><box size="0.22 0.14 0.50"/></geometry>
       </collision>
     </link>
 
-    <!-- the mount's origin: 43.3 mm below its top -->
-    <xacro:property name="tilt" value="${radians(30)}"/>
-    <xacro:property name="out" value="${0.0046 + 0.040}"/>
-    <xacro:property name="up" value="0.0187"/>
+    <!-- calibrated, see above -->
     <joint name="tower_camera_joint" type="fixed">
-      <origin xyz="0.060 ${-out*cos(tilt) - up*sin(tilt)} ${0.47 - 0.0433 - out*sin(tilt) + up*cos(tilt)}"
-              rpy="0 ${tilt} ${-pi/2}"/>
+      <origin xyz="0.0419 -0.0330 0.4456" rpy="0.01890 0.51433 -1.56341"/>
       <parent link="camera_tower_link"/>
       <child link="tower_camera_link"/>
     </joint>
