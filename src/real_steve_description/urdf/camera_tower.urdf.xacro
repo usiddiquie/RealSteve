@@ -1,19 +1,21 @@
 <?xml version="1.0"?>
 <!--
   The camera tower behind the arm (since 2026-12-26): a 4 x 4 cm profile on the cabinet, a ZED 2i on top
-  that looks to the robot's right (-y), 29.5 deg down.
+  that looks to the robot's left (+y), 29.3 deg down. Until 2026-12-27 it looked to the right; the tower was
+  then turned by 180 deg to work on the other side of the room.
 
   Measured with a tape: the tower's centre 0.32 m behind the arm base's centre, the top of the camera mount
   0.47 m above the cabinet's top plate.
 
   Collision: one box around the profile, both mounts and the camera, with room to spare: 14 cm across and
   0.50 m high as chosen on the robot, but 22 cm along x (10 cm to the front, 12 cm to the back), because the
-  ZED 2i (17.5 cm) lies along x and reaches 10.6 cm behind the tower's centre.
+  ZED 2i (17.5 cm) lies along x and reaches 10.2 cm behind the tower's centre and 7.3 cm in front of it (the
+  tower was not measured with the tape again after the turn).
 
   tower_camera_link (x forward, y left, z up) is the LEFT eye, tower_camera_left_optical_frame its optical
-  frame. CALIBRATED on 2026-12-26: an A4 ChArUco board in 6 places, 1.30 to 1.85 m from the ZED, seen by both
-  its eyes and by the wrist camera (26 arm poses). Error bars (1 sd): 2 mm, 0.1 deg. Each place left out of
-  the fit in turn: ZED and arm put the board 1.5 to 7.0 mm apart, 1.7 mm for the place kept as the final check.
+  frame. CALIBRATED on 2026-12-27: an A4 ChArUco board in 3 places, 1.0 to 1.2 m from the ZED, two on the
+  cabinet and one 47 cm lower, seen by both its eyes and by the wrist camera (12 arm poses). Error bars (1 sd):
+  2 mm, 0.1 deg. A 4th place, only used as a check: ZED and arm put the board 2.3 mm apart.
   Factory calibration of the ZED: SN 35477861. Calibrate again whenever the mount or the camera was touched.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
@@ -40,7 +42,7 @@
 
     <!-- calibrated, see above -->
     <joint name="tower_camera_joint" type="fixed">
-      <origin xyz="0.0419 -0.0330 0.4456" rpy="0.01890 0.51433 -1.56341"/>
+      <origin xyz="-0.0743 0.0394 0.4361" rpy="-0.01526 0.51096 1.56129"/>
       <parent link="camera_tower_link"/>
       <child link="tower_camera_link"/>
     </joint>

@@ -21,7 +21,7 @@ xacro urdf/real_steve.urdf.xacro arm_tool:=none                       # just the
 | `urdf/mpo_700.urdf.xacro` | base, scanners, 4 omnidrive modules | neo_simulation2 (MIT) |
 | `urdf/ur5e_arm.urdf.xacro` | cabinet, UR5e (`tf_prefix` `ur5e`) at x 0.133, z 0.416 from `cabinet_link`, yaw +90° | neo_simulation2, ur_description |
 | `urdf/robotiq_2f85.urdf.xacro` | DROID mount, D435i housing, `gripper_camera_link`, adapter, 2F-85, `gripper_tcp` | robotiq_description, colleagues' measurements, our camera calibration (2026-12-15) |
-| `urdf/camera_tower.urdf.xacro` | ZED 2i tower: collision box, `tower_camera_link`, `tower_camera_left_optical_frame` | tower: tape; camera: calibration 2026-12-26 |
+| `urdf/camera_tower.urdf.xacro` | ZED 2i tower: collision box, `tower_camera_link`, `tower_camera_left_optical_frame` | tower: tape; camera: calibration 2026-12-27 (looks to the left) |
 | `meshes/neobotix/` | base, wheel, caster, cabinet, S300 meshes | neo_simulation2 (MIT), see its README |
 
 ## Gripper camera frame
